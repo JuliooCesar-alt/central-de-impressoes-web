@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#163837">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css?v=8">
+<title>Central de Impressões</title>
+<header>
+  <h1>Central de Impressões</h1>
+  <div class="connection">
+    <span id="device">Desconectada</span>
+    <button id="connect">Conectar USB</button>
+    <a class="download" href="./central-de-impressoes.zip" download>Baixar para Mac e Windows</a>
+    <button id="install" class="secondary" hidden>Instalar aplicativo</button>
+  </div>
+</header>
+<main>
+<nav class="top-menu" role="tablist" aria-label="Menu da Central de Impressões">
+  <button type="button" role="tab" id="tab-files" aria-controls="files" aria-selected="true">Arquivos</button>
+  <button type="button" role="tab" id="tab-layout" aria-controls="layout" aria-selected="false" tabindex="-1">Posição</button>
+  <button type="button" role="tab" id="tab-quality" aria-controls="quality" aria-selected="false" tabindex="-1">Configurações</button>
+  <button type="button" role="tab" id="tab-presets" aria-controls="presets" aria-selected="false" tabindex="-1">Perfis</button>
+  <button type="button" role="tab" id="tab-hardware" aria-controls="hardware" aria-selected="false" tabindex="-1">Hardware</button>
+  <button type="button" role="tab" id="tab-help" aria-controls="help" aria-selected="false" tabindex="-1">Ajuda</button>
+  <button type="button" role="tab" id="tab-preview" aria-controls="preview-panel" aria-selected="false" tabindex="-1">Prévia</button>
+</nav>
+<div class="workspace">
+<div class="panel settings-panel">
+<section id="files" role="tabpanel" aria-labelledby="tab-files">
+  <h2>Conteúdo da etiqueta</h2>
+  <label>Tipo de conteúdo
+    <select id="mode"><option value="pdf">PDF</option><option value="image">Imagem</option><option value="text">Texto</option><option value="raw">ZPL (RAW)</option></select>
+  </label>
+  <label id="pdf-source">Arquivo PDF <input id="file" type="file" accept="application/pdf,.pdf"></label>
+  <label id="image-source" hidden>Imagem PNG, JPG ou WebP <input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label id="text-source" hidden>Texto da etiqueta <textarea id="text" rows="4" maxlength="500" placeholder="Digite o texto"></textarea></label>
+  <div id="raw-source" hidden>
+    <label>Código ZPL <textarea id="raw" rows="5" spellcheck="false"></textarea></label>
+    <label>Arquivo ZPL <input id="raw-file" type="file" accept=".zpl,.prn,.txt"></label>
+    <details class="quality">
+      <summary>Pasta monitorada</summary>
+      <p id="folder-status">Envie automaticamente os arquivos novos ou alterados na pasta escolhida.</p>
+      <div class="actions"><button id="folder-start" class="secondary">Escolher pasta</button><button id="folder-stop" class="secondary" disabled>Parar</button></div>
+    </details>
+  </div>
+  <div class="fields">
+    <label>Largura da etiqueta (mm)<input id="width" type="number" min="20" max="104" step="0.1" value="104" required></label>
+    <label>Altura da etiqueta (mm)<input id="height" type="number" min="10" max="300" step="0.1" value="34" required></label>
+    <label id="first-field">Página inicial<input id="first" type="number" min="1" value="1" required></label>
+    <label id="last-field">Página final<input id="last" type="number" min="1" value="1" required></label>
+    <label>Cópias<input id="copies" type="number" min="1" max="99" value="1" required></label>
+  </div>
+  <div id="roll-summary" class="roll-summary">
+    <p id="roll-summary-text"></p>
+    <button id="edit-roll" type="button" class="secondary">Ajustar colunas</button>
+  </div>
+</section>
+<section id="layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+    <h2>Posição e orientação</h2>
+    <div id="roll-settings">
+      <h3>Colunas da bobina</h3>
+      <div class="fields">
+        <label>Colunas<select id="columns"><option value="1">1 coluna</option><option value="2">2 colunas</option><option value="3">3 colunas</option><option value="4">4 colunas</option><option value="5">5 colunas</option></select></label>
+        <label id="column-gap-field" hidden>Vão entre colunas (mm)<input id="column-gap" type="number" min="0" max="30" step="0.1" value="4" required></label>
+        <label>Margem esquerda (mm)<input id="roll-left" type="number" min="0" max="40" step="0.1" value="0" required></label>
+      </div>
+      <p class="field-hint">Use as medidas de uma etiqueta em Arquivos. As cópias preenchem a fileira da esquerda para a direita.</p>
+    </div>
+    <h3>Orientação do conteúdo</h3>
+    <div class="fields">
+      <label>Rotação<select id="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+      <label class="check"><input id="mirror" type="checkbox"> Espelhar</label>
+      <label class="check"><input id="negative" type="checkbox"> Negativo</label>
+    </div>
+    <div id="image-placement" hidden>
+      <div class="fields">
+        <label>Horizontal (mm)<input id="image-x" type="number" min="-300" max="300" step="0.1" value="0" required></label>
+        <label>Vertical (mm)<input id="image-y" type="number" min="-300" max="300" step="0.1" value="0" required></label>
+        <label>Escala (%)<input id="image-scale" type="number" min="10" max="300" value="100" required></label>
+      </div>
+      <div class="actions"><button id="reset-position" class="secondary">Resetar posição</button><button id="fit-area" class="secondary">Ajustar à área</button></div>
+    </div>
+</section>
+<section id="quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+    <h2>Qualidade e mídia</h2>
+    <div class="fields">
+      <label>Densidade
+        <select id="darkness"><option value="">Da impressora</option></select>
+      </label>
+      <label>Velocidade
+        <select id="speed"><option value="">Da impressora</option><option value="1">Lenta (nível 1)</option><option value="2">50,8 mm/s</option><option value="3">76,2 mm/s</option></select>
+      </label>
+      <label>Método térmico
+        <select id="method"><option value="">Da impressora</option><option value="D">Direto</option><option value="T">Transferência (ribbon)</option></select>
+      </label>
+      <label>Sensor de mídia
+        <select id="media"><option value="">Da impressora</option><option value="W">Intervalo (gap)</option><option value="M">Marca preta</option><option value="C">Contínuo</option></select>
+      </label>
+      <label>Conversão em preto e branco
+        <select id="dither"><option value="threshold">Limiar (texto e códigos)</option><option value="ordered">Pontilhado (fotos)</option></select>
+      </label>
+    </div>
+</section>
+<section id="presets" role="tabpanel" aria-labelledby="tab-presets" hidden>
+    <h2>Perfis de etiqueta</h2>
+    <label>Perfil salvo<select id="profiles"><option value="">Selecione um perfil</option></select></label>
+    <label>Nome do perfil<input id="profile-name" maxlength="60" placeholder="Ex. Patrimônio 104 × 34"></label>
+    <div class="actions"><button id="profile-save" class="secondary">Salvar perfil</button><button id="profile-delete" class="secondary" disabled>Excluir perfil</button></div>
+</section>
+<section id="hardware" role="tabpanel" aria-labelledby="tab-hardware" hidden>
+    <h2>Hardware</h2>
+    <div class="actions">
+      <button id="calibrate" class="secondary">Calibrar sensor</button>
+      <button id="cancel" class="secondary">Cancelar fila</button>
+      <button id="nvram" class="secondary">Gravar na impressora</button>
+      <button id="network" class="secondary">Rede IP</button>
+    </div>
+</section>
+<section id="help" role="tabpanel" aria-labelledby="tab-help" hidden>
+  <h2>Ajuda</h2>
+  <dl>
+    <dt>Conexão USB</dt><dd>Ligue a Elgin e feche outros utilitários que estejam usando a porta. Depois selecione a impressora no Chrome.</dd>
+    <dt>Calibração</dt><dd>Carregue o rolo e selecione o sensor correto antes de calibrar. A impressora pode avançar algumas etiquetas durante o processo.</dd>
+    <dt>Ribbon e sensores</dt><dd>Use térmica direta com mídia termossensível ou transferência com ribbon. Selecione intervalo, marca preta ou contínuo conforme o rolo.</dd>
+    <dt>Arquivos ZPL</dt><dd>Use a aba ZPL para um código pronto. O monitor de pasta envia os arquivos novos ou alterados para a impressora USB.</dd>
+  </dl>
+</section>
+</div>
+<section class="panel preview" id="preview-panel" aria-label="Prévia de impressão">
+  <h2>Prévia de impressão</h2>
+  <div>
+    <p id="caption">Selecione um PDF para visualizar a etiqueta.</p>
+    <p id="roll-warning" class="roll-warning" role="status" hidden></p>
+  </div>
+  <div class="stage"><canvas id="preview" hidden aria-label="Prévia da etiqueta"></canvas></div>
+</section>
+</div>
+<footer class="print-bar">
+  <p id="status" role="status">Conecte a Elgin pelo cabo USB para começar.</p>
+  <div class="print-actions">
+    <button id="test" class="secondary" disabled>Imprimir teste</button>
+    <button id="print" disabled>Imprimir etiqueta</button>
+  </div>
+</footer>
+</main>
+<dialog id="network-dialog">
+  <form id="network-form">
+    <h2>Rede IP via USB</h2>
+    <p id="network-error" role="alert" hidden></p>
+    <p>Para modelos com Ethernet. Aplicar a configuração pode reiniciar a impressora.</p>
+    <label>Endereçamento<select id="ip-mode"><option value="dhcp">Automático (DHCP)</option><option value="static">IP fixo</option></select></label>
+    <fieldset id="ip-fields" hidden disabled>
+      <legend>Rede IPv4</legend>
+      <label>Endereço IP<input id="ip-address" required inputmode="decimal" placeholder="192.168.0.100"></label>
+      <label>Máscara<input id="ip-mask" required inputmode="decimal" placeholder="255.255.255.0"></label>
+      <label>Gateway<input id="ip-gateway" required inputmode="decimal" placeholder="192.168.0.1"></label>
+    </fieldset>
+    <div class="actions"><button type="submit">Aplicar e reiniciar</button><button type="button" id="network-close" class="secondary">Fechar</button></div>
+  </form>
+</dialog>
+<script type="module" src="./app.mjs?v=8"></script>
+</html>
