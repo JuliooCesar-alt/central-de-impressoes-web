@@ -1,7 +1,7 @@
-import { PRINT_WIDTH_MM, graphicLabel, labelDots, labelRows, networkCommand, printSettings, rollGeometry, testLabel } from "./zpl.mjs?v=8";
-import { openPrinter, sendLabel } from "./usb.mjs?v=8";
+import { PRINT_WIDTH_MM, graphicLabel, labelDots, labelRows, networkCommand, printSettings, rollGeometry, testLabel } from "./zpl.mjs?v=9";
+import { openPrinter, sendLabel } from "./usb.mjs?v=9";
 
-import { composeRow, renderImage, renderPage, renderText } from "./content.mjs?v=8";
+import { composeRow, renderImage, renderPage, renderText } from "./content.mjs?v=9";
 
 const $ = id => document.getElementById(id);
 const { usb } = navigator;
@@ -9,8 +9,10 @@ const isWindows = /^Win/i.test(navigator.userAgentData?.platform || navigator.pl
 const settingIds = ["darkness", "speed", "method", "media"];
 const layoutIds = ["rotation", "mirror", "negative", "image-x", "image-y", "image-scale", "dither"];
 const rollIds = ["columns", "column-gap", "roll-left"];
-const rollDefaults = { columns: "1", "column-gap": "4", "roll-left": "0" };
-const profileIds = ["width", "height", "copies", ...rollIds, ...layoutIds, ...settingIds];
+const textDefaults = { "text-size": "", "text-horizontal": "left", "text-vertical": "top" };
+const textIds = Object.keys(textDefaults);
+const profileDefaults = { columns: "1", "column-gap": "4", "roll-left": "0", ...textDefaults };
+const profileIds = ["width", "height", "copies", ...rollIds, ...layoutIds, ...textIds, ...settingIds];
 const hardwareIds = ["calibrate", "cancel", "nvram", "network"];
 const controls = ["mode", "file", "image", "text", "raw", "raw-file", "first", "last",
   "reset-position", "fit-area", "profiles", "profile-name", "profile-save", ...profileIds];
@@ -153,7 +155,13 @@ function renderContent(mode, number, width, height) {
   };
   if (options.rotation % 180 !== 0) [width, height] = [height, width];
   if (mode === "pdf") return renderPage(pdf, number, width, height, options);
-  if (mode === "text") return renderText($("text").value, width, height, options);
+  if (mode === "text") {
+    const size = $("text-size").value === "" && !$("text-size").validity.badInput
+      ? undefined : labelDots(field("text-size"));
+    return renderText($("text").value, width, height, {
+      ...options, size, horizontal: $("text-horizontal").value, vertical: $("text-vertical").value,
+    });
+  }
   return renderImage(imageBitmap, width, height, {
     ...options, x: labelDots(field("image-x")), y: labelDots(field("image-y")),
     scale: field("image-scale") / 100,
@@ -272,7 +280,7 @@ $("text").addEventListener("input", () => {
   void preview();
 });
 
-for (const id of ["width", "height", "first", "last", "copies", ...rollIds, ...layoutIds]) {
+for (const id of ["width", "height", "first", "last", "copies", ...rollIds, ...layoutIds, ...textIds]) {
   $(id).addEventListener($(id).type === "number" ? "input" : "change", () => {
     refresh();
     void preview();
@@ -414,7 +422,7 @@ $("profiles").addEventListener("change", () => run(async () => {
   const name = $("profiles").value;
   $("profile-name").value = name;
   if (!name) return;
-  const profile = { ...rollDefaults, ...loadProfiles().get(name) };
+  const profile = { ...profileDefaults, ...loadProfiles().get(name) };
   for (const id of profileIds) {
     if (!(id in profile)) continue;
     if ($(id).type === "checkbox") $(id).checked = profile[id];

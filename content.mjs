@@ -1,4 +1,4 @@
-import { monochrome } from "./zpl.mjs?v=8";
+import { monochrome } from "./zpl.mjs?v=9";
 
 function raster(width, height) {
   const canvas = document.createElement("canvas");
@@ -82,16 +82,31 @@ export function renderText(text, width, height, options) {
   const availableWidth = width - 2 * padding;
   const availableHeight = height - 2 * padding;
   context.fillStyle = "#000";
-  context.textBaseline = "top";
-  for (let size = Math.min(72, Math.floor(availableHeight / 1.25)); size >= 12; size--) {
+  const { size: selectedSize, horizontal, vertical } = options;
+  const maximum = selectedSize ?? Math.min(72, Math.floor(availableHeight / 1.25));
+  const minimum = selectedSize ?? 12;
+
+  for (let size = maximum; size >= minimum; size--) {
     context.font = `600 ${size}px system-ui, sans-serif`;
     const lines = wrapText(context, text.trim(), availableWidth);
     const lineHeight = Math.ceil(size * 1.25);
-    if (lines.length * lineHeight > availableHeight) continue;
-    lines.forEach((line, index) => context.fillText(line, padding, padding + index * lineHeight));
+    const metrics = lines.map(line => context.measureText(line));
+    const top = Math.min(...metrics.map((line, index) => index * lineHeight - line.actualBoundingBoxAscent));
+    const bottom = Math.max(...metrics.map((line, index) => index * lineHeight + line.actualBoundingBoxDescent));
+    const freeHeight = availableHeight - (bottom - top);
+    if (freeHeight < 0 || metrics.some(line => line.actualBoundingBoxLeft + line.actualBoundingBoxRight > availableWidth)) continue;
+
+    const verticalOffset = vertical === "middle" ? freeHeight / 2 : vertical === "bottom" ? freeHeight : 0;
+    for (const [index, line] of lines.entries()) {
+      const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = metrics[index];
+      const freeWidth = availableWidth - left - right;
+      const horizontalOffset = horizontal === "center" ? freeWidth / 2 : horizontal === "right" ? freeWidth : 0;
+      context.fillText(line, Math.round(padding + left + horizontalOffset),
+        Math.round(padding - top + verticalOffset + index * lineHeight));
+    }
     return result(context, width, height, { ...options, dither: "threshold" });
   }
-  throw new Error("O texto não cabe na etiqueta. Reduza o conteúdo ou aumente a altura.");
+  throw new Error("O texto não cabe na etiqueta. Reduza o tamanho ou o conteúdo, ou aumente a etiqueta.");
 }
 
 export function composeRow(roll, labels) {

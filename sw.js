@@ -1,5 +1,5 @@
-const cacheName = "etiquetas-l42-v8";
-const shell = ["./", "./style.css?v=8", "./app.mjs?v=8", "./content.mjs?v=8", "./zpl.mjs?v=8", "./usb.mjs?v=8",
+const cacheName = "etiquetas-l42-v9";
+const shell = ["./", "./style.css?v=9", "./app.mjs?v=9", "./content.mjs?v=9", "./zpl.mjs?v=9", "./usb.mjs?v=9",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./vendor/build/pdf.min.mjs", "./vendor/build/pdf.worker.min.mjs"];
 

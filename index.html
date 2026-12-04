@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#163837">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=8">
+<link rel="stylesheet" href="./style.css?v=9">
 <title>Central de Impressões</title>
 <header>
   <h1>Central de Impressões</h1>
@@ -35,7 +35,14 @@
   </label>
   <label id="pdf-source">Arquivo PDF <input id="file" type="file" accept="application/pdf,.pdf"></label>
   <label id="image-source" hidden>Imagem PNG, JPG ou WebP <input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-  <label id="text-source" hidden>Texto da etiqueta <textarea id="text" rows="4" maxlength="500" placeholder="Digite o texto"></textarea></label>
+  <div id="text-source" hidden>
+    <label>Texto da etiqueta<textarea id="text" rows="3" maxlength="500" placeholder="Digite o texto"></textarea></label>
+    <div class="fields">
+      <label>Tamanho da fonte (mm)<input id="text-size" type="number" min="1.5" max="40" step="0.1" placeholder="Automático"></label>
+      <label>Alinhamento horizontal<select id="text-horizontal"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+      <label>Alinhamento vertical<select id="text-vertical"><option value="top">Topo</option><option value="middle">Meio</option><option value="bottom">Base</option></select></label>
+    </div>
+  </div>
   <div id="raw-source" hidden>
     <label>Código ZPL <textarea id="raw" rows="5" spellcheck="false"></textarea></label>
     <label>Arquivo ZPL <input id="raw-file" type="file" accept=".zpl,.prn,.txt"></label>
@@ -160,5 +167,5 @@
     <div class="actions"><button type="submit">Aplicar e reiniciar</button><button type="button" id="network-close" class="secondary">Fechar</button></div>
   </form>
 </dialog>
-<script type="module" src="./app.mjs?v=8"></script>
+<script type="module" src="./app.mjs?v=9"></script>
 </html>
