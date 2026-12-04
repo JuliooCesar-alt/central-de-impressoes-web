@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#163837">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=9">
+<link rel="stylesheet" href="./style.css?v=11">
 <title>Central de Impressões</title>
 <header>
   <h1>Central de Impressões</h1>
@@ -38,6 +38,30 @@
   <div id="text-source" hidden>
     <label>Texto da etiqueta<textarea id="text" rows="3" maxlength="500" placeholder="Digite o texto"></textarea></label>
     <div class="fields">
+      <label>Fonte<select id="text-font">
+        <option value="system">Padrão do sistema</option>
+        <optgroup label="Sem serifa">
+          <option value="sans">Arial</option>
+          <option value="arial-black">Arial Black</option>
+          <option value="arial-narrow">Arial Narrow</option>
+          <option value="avenir">Avenir Next</option>
+          <option value="futura">Futura</option>
+          <option value="optima">Optima</option>
+          <option value="trebuchet">Trebuchet MS</option>
+          <option value="verdana">Verdana</option>
+        </optgroup>
+        <optgroup label="Com serifa">
+          <option value="baskerville">Baskerville</option>
+          <option value="didot">Didot</option>
+          <option value="serif">Georgia</option>
+          <option value="palatino">Palatino</option>
+          <option value="times">Times New Roman</option>
+        </optgroup>
+        <optgroup label="Monoespaçadas">
+          <option value="mono">Courier New</option>
+          <option value="menlo">Menlo</option>
+        </optgroup>
+      </select></label>
       <label>Tamanho da fonte (mm)<input id="text-size" type="number" min="1.5" max="40" step="0.1" placeholder="Automático"></label>
       <label>Alinhamento horizontal<select id="text-horizontal"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
       <label>Alinhamento vertical<select id="text-vertical"><option value="top">Topo</option><option value="middle">Meio</option><option value="bottom">Base</option></select></label>
@@ -167,5 +191,5 @@
     <div class="actions"><button type="submit">Aplicar e reiniciar</button><button type="button" id="network-close" class="secondary">Fechar</button></div>
   </form>
 </dialog>
-<script type="module" src="./app.mjs?v=9"></script>
+<script type="module" src="./app.mjs?v=11"></script>
 </html>

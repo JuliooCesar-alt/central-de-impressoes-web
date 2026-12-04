@@ -1,7 +1,7 @@
-import { PRINT_WIDTH_MM, graphicLabel, labelDots, labelRows, networkCommand, printSettings, rollGeometry, testLabel } from "./zpl.mjs?v=9";
-import { openPrinter, sendLabel } from "./usb.mjs?v=9";
+import { PRINT_WIDTH_MM, graphicLabel, labelDots, labelRows, networkCommand, printSettings, rollGeometry, testLabel } from "./zpl.mjs?v=11";
+import { openPrinter, sendLabel } from "./usb.mjs?v=11";
 
-import { composeRow, renderImage, renderPage, renderText } from "./content.mjs?v=9";
+import { composeRow, renderImage, renderPage, renderText } from "./content.mjs?v=11";
 
 const $ = id => document.getElementById(id);
 const { usb } = navigator;
@@ -9,7 +9,7 @@ const isWindows = /^Win/i.test(navigator.userAgentData?.platform || navigator.pl
 const settingIds = ["darkness", "speed", "method", "media"];
 const layoutIds = ["rotation", "mirror", "negative", "image-x", "image-y", "image-scale", "dither"];
 const rollIds = ["columns", "column-gap", "roll-left"];
-const textDefaults = { "text-size": "", "text-horizontal": "left", "text-vertical": "top" };
+const textDefaults = { "text-font": "system", "text-size": "", "text-horizontal": "left", "text-vertical": "top" };
 const textIds = Object.keys(textDefaults);
 const profileDefaults = { columns: "1", "column-gap": "4", "roll-left": "0", ...textDefaults };
 const profileIds = ["width", "height", "copies", ...rollIds, ...layoutIds, ...textIds, ...settingIds];
@@ -159,7 +159,7 @@ function renderContent(mode, number, width, height) {
     const size = $("text-size").value === "" && !$("text-size").validity.badInput
       ? undefined : labelDots(field("text-size"));
     return renderText($("text").value, width, height, {
-      ...options, size, horizontal: $("text-horizontal").value, vertical: $("text-vertical").value,
+      ...options, size, font: $("text-font").value, horizontal: $("text-horizontal").value, vertical: $("text-vertical").value,
     });
   }
   return renderImage(imageBitmap, width, height, {

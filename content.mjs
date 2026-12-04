@@ -1,4 +1,4 @@
-import { monochrome } from "./zpl.mjs?v=9";
+import { monochrome } from "./zpl.mjs?v=11";
 
 function raster(width, height) {
   const canvas = document.createElement("canvas");
@@ -76,6 +76,25 @@ function wrapText(context, text, width) {
   return lines;
 }
 
+const textFonts = new Map([
+  ["system", "system-ui, sans-serif"],
+  ["sans", "Arial, sans-serif"],
+  ["arial-black", '"Arial Black", Arial, sans-serif'],
+  ["arial-narrow", '"Arial Narrow", Arial, sans-serif'],
+  ["avenir", '"Avenir Next", Arial, sans-serif'],
+  ["futura", "Futura, sans-serif"],
+  ["optima", "Optima, sans-serif"],
+  ["trebuchet", '"Trebuchet MS", sans-serif'],
+  ["verdana", "Verdana, sans-serif"],
+  ["baskerville", "Baskerville, serif"],
+  ["didot", "Didot, serif"],
+  ["serif", "Georgia, serif"],
+  ["palatino", "Palatino, serif"],
+  ["times", '"Times New Roman", serif'],
+  ["mono", '"Courier New", monospace'],
+  ["menlo", "Menlo, monospace"],
+]);
+
 export function renderText(text, width, height, options) {
   const { context } = raster(width, height);
   const padding = 12;
@@ -83,11 +102,12 @@ export function renderText(text, width, height, options) {
   const availableHeight = height - 2 * padding;
   context.fillStyle = "#000";
   const { size: selectedSize, horizontal, vertical } = options;
+  const font = textFonts.get(options.font) ?? textFonts.get("system");
   const maximum = selectedSize ?? Math.min(72, Math.floor(availableHeight / 1.25));
   const minimum = selectedSize ?? 12;
 
   for (let size = maximum; size >= minimum; size--) {
-    context.font = `600 ${size}px system-ui, sans-serif`;
+    context.font = `600 ${size}px ${font}`;
     const lines = wrapText(context, text.trim(), availableWidth);
     const lineHeight = Math.ceil(size * 1.25);
     const metrics = lines.map(line => context.measureText(line));
